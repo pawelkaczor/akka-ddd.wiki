@@ -1,0 +1,1 @@
+![](https://raw.githubusercontent.com/pawelkaczor/akka-ddd/master/project/diagrams/View%20Update%20Service.png)
