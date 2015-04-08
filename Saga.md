@@ -1,0 +1,1 @@
+![](https://raw.githubusercontent.com/pawelkaczor/akka-ddd/master/project/diagrams/Saga.png)
