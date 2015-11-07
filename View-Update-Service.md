@@ -1,1 +1,1 @@
-![](https://raw.githubusercontent.com/pawelkaczor/akka-ddd/master/project/diagrams/ViewUpdateService.png)
+<img src="https://pawelkaczor.github.io/images/akka-ddd/View_Update_Service.svg">
