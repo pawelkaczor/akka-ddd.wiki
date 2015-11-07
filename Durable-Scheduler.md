@@ -1,1 +1,1 @@
-![](https://raw.githubusercontent.com/pawelkaczor/akka-ddd/master/project/diagrams/DurableScheduler.png)
+<img src="https://pawelkaczor.github.io/images/akka-ddd/Durable_Scheduler.svg">
