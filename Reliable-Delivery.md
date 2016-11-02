@@ -1,6 +1,8 @@
 # Reliable Delivery between event-sourced actors
 
+***
 Reliable delivery is guaranteed by the Akka-DDD framework between the Receptor and the Process Manager (events delivery) as well as between the Process Manager and the Aggregate Root (commands delivery).
+***
 
 To support the `At-Least-Once` delivery semantics (which is the ground for the reliable delivery) the sender should mix in the `AtLeastOnceDelivery` trait.
 
