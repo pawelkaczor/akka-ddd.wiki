@@ -13,3 +13,5 @@ As long as the actions, that the receiver takes to process the messages, are ide
 Akka-DDD provides pl.newicom.dddd.messaging.Deduplication trait that implements the logic of deduplication as described above. The trait is mixed in by AggregateRoot and ProcessManager
 
 ### Rejecting out-of-order messages
+
+TO BE CONTINUED...
