@@ -1,19 +1,18 @@
 # Reliable Delivery between event-sourced actors
 
-
 To support the `At-Least-Once` delivery semantics (which is the ground for the reliable delivery) the sender should mix in the [AtLeastOnceDelivery](https://github.com/akka/akka/blob/master/akka-persistence/src/main/scala/akka/persistence/AtLeastOnceDelivery.scala) trait.
 
-The `At-Least-Once` delivery implies that the original message **send order is not always retained** and the destination may receive **duplicate messages** due to possible resends. 
+The `At-Least-Once` delivery implies that the original message send **order is not always retained** and the destination may receive **duplicate messages** due to possible resends. 
 
 ### Deduplication
 
 As long as the actions, that the receiver takes to process the messages, are **idempotent**, the duplicate messages are not a problem. 
-Otherwise the receiver should obtain the identifier of the received message and attach it to the event message (as a `CausationID` meta-attribute) that gets written to the receiver journal. The receiver should recognize an incoming message as a duplicate by checking if its ID is one of those IDs collected in the past. Obviously, the duplicate message should not be processed by the receiver. Still, the acknowledgment (delivery receipt) should be sent to the sender.
+Otherwise the receiver should obtain the identifier of the received message and attach it to the event message (as a `CausationID` meta-attribute) that gets written to the receiver journal. The receiver should recognize an incoming message as a duplicate by checking if its ID is one of those IDs collected in the past. Obviously, the detected duplicate message should not be processed by the receiver. Still, the acknowledgment (delivery receipt) should be sent to the sender.
 
-Akka-DDD provides the [Deduplication](https://github.com/pawelkaczor/akka-ddd/blob/master/akka-ddd-core/src/main/scala/pl/newicom/dddd/messaging/Deduplication.scala) trait that implements the logic of the deduplication as described above. The trait is mixed in by Aggregate Root and Process Manager. 
+Akka-DDD provides the [Deduplication](https://github.com/pawelkaczor/akka-ddd/blob/master/akka-ddd-core/src/main/scala/pl/newicom/dddd/messaging/Deduplication.scala) trait that implements the logic of the deduplication as described above. The trait is mixed in by the [AggregateRootBase](https://github.com/pawelkaczor/akka-ddd/blob/master/akka-ddd-core/src/main/scala/pl/newicom/dddd/aggregate/AggregateRootBase.scala) and the [SagaBase](https://github.com/pawelkaczor/akka-ddd/blob/master/akka-ddd-core/src/main/scala/pl/newicom/dddd/process/SagaBase.scala) traits. 
 
 ***
-Akka-DDD guarantees that the message is not processed twice by the Aggregate Root or Process Manager.
+Akka-DDD guarantees that a message is not processed twice by an Aggregate Root or a Process Manager.
 *** 
 
 ### Processing messages in proper order
@@ -23,9 +22,9 @@ Messages should be processed by the receiver in order they were dispatched for d
 The sender should maintain the `lastSentMsgIdPerReceiver` map (of type: Map[EntityId, String]) as part of its [DeliveryInProgressState](https://github.com/pawelkaczor/akka-ddd/blob/74c750189c5f200e6349804cbf49c2cc0835d95b/akka-ddd-messaging/src/main/scala/pl/newicom/dddd/delivery/DeliveryState.scala#L57). Using this map, when sending a message to a receiver, the sender should obtain the ID of the last message that was sent to the receiver, and attach it to the message being sent as the `MustFollow` meta-attribute. Assuming, the receiver knows the IDs of the messages received/processed in the past (see: Deduplication), it should recognize an incoming message as an out-of-order, if no message was received/processed in the past whose ID was equal to the value of the `MustFollow` meta-attribute of the incoming message. 
 
 ***
-Akka-DDD guarantees that events are propagated by the Receptor to the Process Managers in the order they were stored in the source journals.
+Akka-DDD guarantees that events get propagated by the Receptor to the Process Managers in the order they were written to the source journals.
 *** 
 
 #### Process Manager ⟶ Aggregate Root
 
-Currently, the `MustFollow` meta-attribute is not attached automatically by the Process Managers to the outgoing messages (commands). When designing a business process logic, in order to avoid out-of-order commands on the receiver side, care must be taken not to define state transitions with an action to send multiple commands to the same Aggregate Root. Instead, intermediary states should be introduced to the process model.
+Currently, the `MustFollow` meta-attribute is not attached automatically by the Process Managers to the outgoing messages (commands). Thus, when designing a business process logic, in order to avoid out-of-order commands on the receiver side, care must be taken not to define state transitions with an action to send multiple commands to the same Aggregate Root. Instead, intermediary states should be introduced to the process model.
