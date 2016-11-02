@@ -20,12 +20,12 @@ Akka-DDD guarantees that the message is not processed twice by the Aggregate Roo
 
 Messages should be processed by the receiver in order they were dispatched for delivery by the sender. 
 
-#### Receptor ⟶ Process Manager
-
 The sender should maintain the `lastSentMsgIdPerReceiver` map (of type: Map[EntityId, String]) as part of its [DeliveryInProgressState](https://github.com/pawelkaczor/akka-ddd/blob/74c750189c5f200e6349804cbf49c2cc0835d95b/akka-ddd-messaging/src/main/scala/pl/newicom/dddd/delivery/DeliveryState.scala#L57). Using this map, when sending a message to a receiver, the sender should obtain the ID of the last message that was sent to the receiver, and attach it to the message being sent as the `MustFollow` meta-attribute. Assuming, the receiver knows the IDs of the messages received/processed in the past (see: Deduplication), it should recognize an incoming message as an out-of-order, if no message was received/processed in the past whose ID was equal to the value of the `MustFollow` meta-attribute of the incoming message. 
 
 ***
-Akka-DDD guarantees that events are propagated to the Process Managers in the order they were stored in the source journals.
+Akka-DDD guarantees that events are propagated by the Receptor to the Process Managers in the order they were stored in the source journals.
 *** 
 
 #### Process Manager ⟶ Aggregate Root
+
+Currently, the `MustFollow` meta-attribute is not attached automatically by the Process Managers to the outgoing messages (commands). When designing a business process logic, in order to avoid out-of-order commands on the receiver side, care must be taken not to define state transitions with an action to send multiple commands to the same Aggregate Root. Instead, intermediary states should be introduced to the process model.
