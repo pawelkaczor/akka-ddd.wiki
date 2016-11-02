@@ -4,7 +4,7 @@
 Reliable delivery is guaranteed by the Akka-DDD framework between the Receptor and the Process Manager (events delivery) as well as between the Process Manager and the Aggregate Root (commands delivery).
 ***
 
-To support the `At-Least-Once` delivery semantics (which is the ground for the reliable delivery) the sender should mix in the `AtLeastOnceDelivery` trait.
+To support the `At-Least-Once` delivery semantics (which is the ground for the reliable delivery) the sender should mix in the [AtLeastOnceDelivery](https://github.com/akka/akka/blob/master/akka-persistence/src/main/scala/akka/persistence/AtLeastOnceDelivery.scala) trait.
 
 The `At-Least-Once` delivery implies that the original message **send order is not always retained** and the destination may receive **duplicate messages** due to possible resends. 
 
